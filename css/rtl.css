@@ -1,0 +1,95 @@
+/*==== ARABIC / RIGHT-TO-LEFT ============================
+  Loaded only on /ar/ pages, after style.css.
+  Mirrors the physical left/right rules and switches to Arabic fonts. */
+
+:root[dir='rtl'] {
+  --title-font: 'Cairo', 'Poppins', sans-serif;
+  --body-font: 'IBM Plex Sans Arabic', 'DM Sans', sans-serif;
+}
+
+[dir='rtl'] body {
+  line-height: 1.7;
+}
+
+/* the logo and other Latin-only bits keep the Latin fonts */
+[dir='rtl'] .logo,
+[dir='rtl'] [lang='en'] {
+  font-family: 'Poppins', sans-serif;
+}
+
+[dir='rtl'] .powered-by {
+  text-align: right;
+}
+
+/* Arabic titles need a little more line height than Poppins */
+[dir='rtl'] .title,
+[dir='rtl'] .blog h3,
+[dir='rtl'] .post h1.title {
+  line-height: 1.5;
+}
+
+/* skip link + fixed buttons swap sides */
+[dir='rtl'] .skip-link {
+  left: auto;
+  right: 1rem;
+}
+
+[dir='rtl'] .help-fab {
+  left: auto;
+  right: 1rem;
+}
+
+[dir='rtl'] .back-to-top {
+  right: auto;
+  left: 1rem;
+}
+
+[dir='rtl'] nav .icon-close {
+  right: auto;
+  left: 1.5rem;
+}
+
+[dir='rtl'] .help-dialog .close-dialog {
+  right: auto;
+  left: 0.75rem;
+}
+
+[dir='rtl'] nav ul li a::after {
+  left: auto;
+  right: 0;
+}
+
+/* decorative salmon blocks behind the hero / about images */
+[dir='rtl'] #home .image::before {
+  left: auto;
+  right: 16.7%;
+}
+
+[dir='rtl'] #home .image img {
+  right: auto;
+  left: 2.93rem;
+}
+
+[dir='rtl'] #about .image::before {
+  left: auto;
+  right: -33%;
+}
+
+[dir='rtl'] .grounding-steps {
+  text-align: right;
+}
+
+/* phone numbers and emails stay left-to-right inside Arabic text */
+[dir='rtl'] [dir='ltr'] {
+  unicode-bidi: isolate;
+}
+
+@media (min-width: 1000px) {
+  [dir='rtl'] #home .text {
+    text-align: right;
+  }
+
+  [dir='rtl'] #testimonials details {
+    text-align: right;
+  }
+}
