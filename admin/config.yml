@@ -1,0 +1,162 @@
+# Qouwati editor (Sveltia CMS) – docs: https://sveltiacms.app/en/docs
+# Every "Save" commits to GitHub; Netlify then rebuilds the site (~1 minute).
+
+backend:
+  name: github
+  repo: hadiskf/qouwati
+  branch: main
+
+logo:
+  src: /assets/aba.png
+
+# Web addresses for new posts: plain letters/numbers only (emoji and accents are dropped).
+slug:
+  encoding: ascii
+  clean_accents: true
+
+# Cover images: converted to WebP, resized and stripped of photo metadata (incl. location) on upload.
+media_folder: assets/img/covers
+public_folder: /assets/img/covers
+media_libraries:
+  stock_assets: false # no hot-linked stock photos (the site's security policy only allows its own images)
+  default:
+    config:
+      max_file_size: 20000000
+      slugify_filename: true
+      transformations:
+        raster_image:
+          format: webp
+          quality: 80
+          width: 1200
+          height: 1600
+
+i18n:
+  structure: multiple_folders # content/posts/en/<slug>.json + content/posts/ar/<slug>.json
+  locales: [en, ar]
+  default_locale: en
+  initial_locales: default # new posts start in English; turn Arabic on from the ⋮ menu
+  omit_default_locale_from_preview_path: true
+
+collections:
+  - name: posts
+    label: Diary
+    label_singular: Diary post
+    description: Posts for “My Diary”. English is required; Arabic is optional – until it’s added, the Arabic site links to the English post.
+    folder: content/posts
+    format: json
+    extension: json
+    i18n: true
+    create: true
+    delete: true
+    slug: '{{slug}}'
+    identifier_field: title
+    summary: '{{title}} · {{date}}'
+    sortable_fields:
+      fields: [date, title]
+      default:
+        field: date
+        direction: descending
+    preview_path: '{{locale}}/pages/{{slug}}.html'
+    fields:
+      - name: title
+        label: Title
+        label_localized: { ar: العنوان }
+        widget: string
+        i18n: true
+        hint: Emoji are fine 🌱
+      - name: date
+        label: Date
+        label_localized: { ar: التاريخ }
+        widget: datetime
+        time_format: false
+        format: YYYY-MM-DD
+        default: '{{now}}'
+        i18n: duplicate
+      - name: cover
+        label: Cover image
+        label_localized: { ar: صورة الغلاف }
+        widget: image
+        i18n: duplicate
+        hint: A photo or graphic for the card and the top of the post. It is resized automatically.
+      - name: tags
+        label: Topics
+        label_localized: { ar: المواضيع }
+        widget: select
+        multiple: true
+        required: false
+        i18n: duplicate
+        hint: Used by the topic filter on “My Diary”.
+        options:
+          - { label: 'Self-care · رعاية الذات', value: 'Self-care' }
+          - { label: 'Anxiety · القلق', value: 'Anxiety' }
+          - { label: 'Coping · التأقلم', value: 'Coping' }
+          - { label: 'Resilience · الصمود', value: 'Resilience' }
+          - { label: 'Connection · التواصل', value: 'Connection' }
+          - { label: 'Social media · مواقع التواصل', value: 'Social media' }
+          - { label: 'Seasons · مناسبات', value: 'Seasons' }
+          - { label: 'Awareness · التوعية', value: 'Awareness' }
+      - name: moods
+        label: Suggest this post when someone feels…
+        label_localized: { ar: اقتراح هذا المنشور عند الشعور بـ… }
+        widget: select
+        multiple: true
+        required: false
+        i18n: duplicate
+        hint: Used by the “How are you feeling today?” check-in.
+        options:
+          - { label: '😟 Anxious · قلق', value: 'anxious' }
+          - { label: '😔 Low or sad · حزن', value: 'low' }
+          - { label: '😮‍💨 Exhausted · إرهاق', value: 'tired' }
+          - { label: '🌪️ Overwhelmed · ضغط وتشتّت', value: 'overwhelmed' }
+          - { label: '🫂 Lonely · وحدة', value: 'lonely' }
+          - { label: '🌱 Okay, want to grow · بخير', value: 'okay' }
+      - name: excerpt
+        label: Short summary (shown on the card)
+        label_localized: { ar: ملخّص قصير (يظهر على البطاقة) }
+        widget: text
+        i18n: true
+      - name: body
+        label: Text
+        label_localized: { ar: النص }
+        widget: richtext
+        i18n: true
+        buttons: [bold, italic, link, heading-three, bulleted-list, numbered-list, quote]
+        editor_components: []
+
+  - name: settings
+    label: Settings
+    description: “Mood check-in” holds the six options of “How are you feeling today?”. Edit the wording in both languages; options can’t be added or removed here.
+    files:
+      - name: moods
+        label: Mood check-in
+        file: content/moods.json
+        format: json
+        fields:
+          - name: moods
+            label: Moods
+            widget: list
+            allow_add: false
+            allow_remove: false
+            allow_reorder: true
+            summary: '{{fields.emoji}} {{fields.en.label}} · {{fields.ar.label}}'
+            fields:
+              - { name: id, label: ID (don’t change), widget: string, readonly: true }
+              - { name: emoji, label: Emoji, widget: string }
+              - name: exercise
+                label: Suggested exercise
+                widget: select
+                options:
+                  - { label: 'Box breathing', value: 'box' }
+                  - { label: '5-4-3-2-1 grounding', value: 'ground' }
+              - name: en
+                label: English
+                widget: object
+                fields:
+                  - { name: label, label: Button label, widget: string }
+                  - { name: message, label: Message, widget: text }
+              - name: ar
+                label: العربية
+                widget: object
+                fields:
+                  - { name: label, label: نص الزر, widget: string }
+                  - { name: message, label: الرسالة, widget: text }
