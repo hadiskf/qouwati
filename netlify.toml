@@ -1,4 +1,0 @@
-# Netlify: build the site from content/ into dist/ on every push (including every save in /admin/).
-[build]
-  command = "python3 tools/build.py"
-  publish = "dist"
