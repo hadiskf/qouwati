@@ -1,0 +1,82 @@
+{
+  "moods": [
+    {
+      "id": "anxious",
+      "emoji": "😟",
+      "exercise": "box",
+      "en": {
+        "label": "Anxious",
+        "message": "Anxiety can make everything feel urgent. Start with your breath: a slower exhale tells your body it is safe."
+      },
+      "ar": {
+        "label": "قلق",
+        "message": "القلق يجعل كل شيء يبدو مُلحًّا. ابدأوا بأنفاسكم: الزفير الأبطأ يخبر جسمكم بأنه في أمان."
+      }
+    },
+    {
+      "id": "low",
+      "emoji": "😔",
+      "exercise": "ground",
+      "en": {
+        "label": "Low or sad",
+        "message": "It’s okay to have heavy days. You don’t need to fix the feeling right away, just be gentle with yourself today."
+      },
+      "ar": {
+        "label": "حزن",
+        "message": "لا بأس بأن تمرّ عليكم أيام ثقيلة. لستم مضطرين لإصلاح هذا الشعور فورًا، فقط كونوا لطفاء مع أنفسكم اليوم."
+      }
+    },
+    {
+      "id": "tired",
+      "emoji": "😮‍💨",
+      "exercise": "box",
+      "en": {
+        "label": "Exhausted",
+        "message": "Being tired isn’t a weakness. Rest is part of healing, not a reward you have to earn."
+      },
+      "ar": {
+        "label": "إرهاق",
+        "message": "التعب ليس ضعفًا. الراحة جزء من التعافي، وليست مكافأة عليكم أن تستحقّوها."
+      }
+    },
+    {
+      "id": "overwhelmed",
+      "emoji": "🌪️",
+      "exercise": "ground",
+      "en": {
+        "label": "Overwhelmed",
+        "message": "When everything feels like too much, bring yourself back to the here and now, one sense at a time."
+      },
+      "ar": {
+        "label": "ضغط وتشتّت",
+        "message": "عندما يصبح كل شيء أكثر من اللازم، عودوا إلى هنا والآن، حاسّة تلو الأخرى."
+      }
+    },
+    {
+      "id": "lonely",
+      "emoji": "🫂",
+      "exercise": "ground",
+      "en": {
+        "label": "Lonely",
+        "message": "Feeling alone is painful, and it’s more common than it looks from the outside. Reaching out, even with one message, is a brave step."
+      },
+      "ar": {
+        "label": "وحدة",
+        "message": "الشعور بالوحدة مؤلم، وهو أكثر شيوعًا مما يبدو من الخارج. أن تتواصلوا مع أحد، ولو برسالة واحدة، خطوة شجاعة."
+      }
+    },
+    {
+      "id": "okay",
+      "emoji": "🌱",
+      "exercise": "box",
+      "en": {
+        "label": "Okay, want to grow",
+        "message": "Love that. Small daily habits keep your mind strong, even on good days."
+      },
+      "ar": {
+        "label": "بخير",
+        "message": "جميل! العادات اليومية الصغيرة تحافظ على قوة عقلكم، حتى في الأيام الجيدة."
+      }
+    }
+  ]
+}
