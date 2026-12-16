@@ -8,6 +8,12 @@
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
   var state = { posts: [], site: {}, view: 'diary', dirty: false, editing: null };
+  // photos uploaded in this visit are shown from the device: the website only has them after its next update
+  var local = {};
+  function imgTag(path, alt, style) {
+    return '<img src="' + esc(local[path] || path) + '" alt="' + esc(alt) + '"' + (style ? ' style="' + style + '"' : '') +
+      ' onerror="this.outerHTML=\'<div class=ph>Saved – visible once the website updates (about a minute)</div>\'"/>';
+  }
 
   // ── server ──────────────────────────────────────────────────────────────
   function api(path, method, body) {
@@ -86,7 +92,7 @@
     state.view = view; setDirty(false); state.editing = null;
     $$('#nav button').forEach(function (b) { b.toggleAttribute('aria-current', b.dataset.view === view); if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); });
     var v = $('#view'); v.oninput = null;
-    if (view === 'diary') renderDiary(); else if (view === 'settings') renderSettings(); else renderList(view);
+    if (view === 'diary') renderDiary(); else if (view === 'settings') renderSettings(); else if (view === 'photos') renderPhotos(); else renderList(view);
     if (!keepScroll) window.scrollTo(0, 0);
     v.focus({ preventScroll: true });
   }
@@ -245,7 +251,7 @@
   // photo: resize in the browser (removes location data), upload, keep the path
   function drawPhoto() {
     var box = $('#photo'), img = state.editing.image;
-    box.innerHTML = (img ? '<img src="' + esc(img) + '" alt="Current photo"/>' : '<div class="ph">No photo</div>') +
+    box.innerHTML = (img ? imgTag(img, 'Current photo') : '<div class="ph">No photo</div>') +
       '<label class="btn small" tabindex="0">' + (img ? 'Change photo' : 'Choose photo') +
       '<input type="file" id="photo-in" accept="image/jpeg,image/png,image/webp" hidden/></label>' +
       (img ? '<button type="button" class="btn small danger" id="photo-rm">Remove</button>' : '');
@@ -253,14 +259,24 @@
     var lbl = box.querySelector('label'); lbl.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#photo-in').click(); } });
     if (img) $('#photo-rm').addEventListener('click', function () { state.editing.image = ''; setDirty(true); drawPhoto(); });
   }
-  function shrink(file) {
+  function shrink(file, crop) {
     return new Promise(function (ok, fail) {
       var url = URL.createObjectURL(file), im = new Image();
       im.onload = function () {
         var max = 1600, w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, max / Math.max(w, h));
-        var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
-        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        var c = document.createElement('canvas');
+        if (crop) {   // fill crop.w × crop.h, centred (link previews need an exact size)
+          c.width = crop.w; c.height = crop.h;
+          var sc = Math.max(crop.w / w, crop.h / h), dw = w * sc, dh = h * sc;
+          var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, crop.w, crop.h);
+          g.drawImage(im, (crop.w - dw) / 2, (crop.h - dh) / 2, dw, dh);
+        } else {
+          c.width = Math.round(w * k); c.height = Math.round(h * k);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        }
+        URL.revokeObjectURL(url);
         c.toBlob(function (b) {
+          if (crop) return c.toBlob(function (j) { j ? ok(j) : fail(new Error('Could not read this photo')); }, 'image/jpeg', 0.86);
           if (b && b.type === 'image/webp') return ok(b);
           c.toBlob(function (j) { j ? ok(j) : fail(new Error('Could not read this photo')); }, 'image/jpeg', 0.85);
         }, 'image/webp', 0.82);
@@ -272,12 +288,14 @@
   function uploadPhoto(file) {
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return toast('Please choose a JPG, PNG or WebP photo.', true);
     busy(true);
+    var blobUrl;
     shrink(file).then(function (blob) {
+      blobUrl = URL.createObjectURL(blob);
       return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.readAsDataURL(blob); });
     }).then(function (b64) {
       return api('upload', 'POST', { name: (val('title') || file.name).replace(/\.[^.]+$/, ''), data: b64 });
     }).then(function (d) {
-      state.editing.image = d.path; setDirty(true); drawPhoto();
+      local[d.path] = blobUrl; state.editing.image = d.path; setDirty(true); drawPhoto();
       toast('Photo added. Press ' + ($('#save').textContent) + ' to keep it on this entry.');
     }).catch(function (e) { if (e.message !== 'signed out') toast(e.message, true); })
       .then(function () { busy(false); });
@@ -319,6 +337,54 @@
       setDirty(false); toast('Deleted. The website updates in about a minute.'); go('diary');
     }).catch(function (e) { if (e.message !== 'signed out') toast(e.message, true); })
       .then(function () { busy(false); });
+  }
+
+  // ── Photos: hero, Aya's photo, link preview ─────────────────────────────
+  var PHOTOS = [
+    { k: 'hero', title: 'Home page picture', where: 'The large picture at the top of the home page (shown tall, about 4 × 5).', ph: 'Using the site\'s drawn artwork' },
+    { k: 'portrait', title: 'Aya\'s photo', where: 'The “My DNA” section, and the round picture on the links page.', ph: 'Using the site\'s drawn artwork' },
+    { k: 'share', title: 'Link preview picture', where: 'Shown when someone shares the website on WhatsApp, Instagram, Facebook… It is cut to 1200 × 630 automatically. Apps can take a few days to show a new one.', ph: 'Using the Qouwati preview design', crop: { w: 1200, h: 630 } },
+  ];
+  function renderPhotos() {
+    var cur = JSON.parse(JSON.stringify((state.site.photos && state.site.photos.data) || { hero: '', portrait: '', share: '' }));
+    var v = $('#view');
+    function draw() {
+      v.innerHTML =
+        '<div class="bar"><span class="grow"></span><span class="dirty"></span><button class="btn primary" id="save" type="button">Save</button></div>' +
+        '<div class="head"><h2>Photos</h2></div>' +
+        '<p class="sub">Photos are resized and their location data removed. Remove a photo to go back to the drawn artwork.</p>' +
+        PHOTOS.map(function (p) {
+          var src = cur[p.k];
+          return '<div class="card"><div class="photo-h"><h3>' + p.title + '</h3><p class="hint">' + p.where + '</p></div><div class="photo">' +
+            (src ? imgTag(src, p.title, p.crop ? 'width:240px;height:126px' : '') : '<div class="ph">' + p.ph + '</div>') +
+            '<label class="btn small" tabindex="0">' + (src ? 'Change' : 'Choose photo') +
+            '<input type="file" data-k="' + p.k + '" accept="image/jpeg,image/png,image/webp" hidden/></label>' +
+            (src ? '<button type="button" class="btn small danger" data-rm="' + p.k + '">Remove</button>' : '') +
+            '</div></div>';
+        }).join('');
+      $$('input[type=file]', v).forEach(function (inp) {
+        inp.addEventListener('change', function () {
+          var f = inp.files[0], p = PHOTOS.find(function (x) { return x.k === inp.dataset.k; }); if (!f) return;
+          if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return toast('Please choose a JPG, PNG or WebP photo.', true);
+          busy(true); var blobUrl;
+          shrink(f, p.crop).then(function (blob) {
+            blobUrl = URL.createObjectURL(blob);
+            return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.readAsDataURL(blob); });
+          }).then(function (b64) { return api('upload', 'POST', { name: p.k, data: b64 }); })
+            .then(function (d) { local[d.path] = blobUrl; cur[p.k] = d.path; draw(); setDirty(true); toast('Photo added. Press Save to use it on the website.'); })
+            .catch(function (e) { if (e.message !== 'signed out') toast(e.message, true); })
+            .then(function () { busy(false); });
+        });
+        var lbl = inp.closest('label');
+        lbl.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } });
+      });
+      $$('[data-rm]', v).forEach(function (b) {
+        b.addEventListener('click', function () { cur[b.dataset.rm] = ''; draw(); setDirty(true); });
+      });
+      $('#save').addEventListener('click', function () { saveSite('photos', cur); });
+      if (state.dirty) setDirty(true);
+    }
+    draw();
   }
 
   // ── Booking & contact ───────────────────────────────────────────────────

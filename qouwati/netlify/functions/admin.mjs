@@ -131,7 +131,7 @@ function ghError(r) {
 }
 
 // ── what may be saved ──────────────────────────────────────────────────────
-const SITE_FILES = ['settings', 'topics', 'tips', 'faqs', 'affirmations', 'resources'];
+const SITE_FILES = ['settings', 'photos', 'topics', 'tips', 'faqs', 'affirmations', 'resources'];
 const ART = ['ripples', 'crescent', 'circles', 'leaf', 'sun'];
 const RES_TYPES = ['Book', 'App', 'Crisis Line'];
 
@@ -192,6 +192,16 @@ function cleanSite(name, d) {
         location: str(d.location, 80, 'Location').trim(),
         location_ar: str(d.location_ar, 80, 'Arabic location').trim(),
       };
+    }
+    case 'photos': {
+      if (!d || typeof d !== 'object') throw new Bad('Empty photos');
+      const out = {};
+      for (const k of ['hero', 'portrait', 'share']) {
+        const v = str(d[k], 300, 'Photo').trim();
+        if (v && !/^\/assets\/uploads\/[\w.-]+\.(webp|jpe?g|png)$/i.test(v)) throw new Bad('Photo path is not allowed');
+        out[k] = v;
+      }
+      return out;
     }
     case 'topics': {
       const out = list(d, 40, (t, i) => ({

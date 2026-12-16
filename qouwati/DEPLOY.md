@@ -2,7 +2,8 @@
 
 ## Where things live
 - `content/posts/*.json` – one file per diary entry (English and Arabic side by side)
-- `content/site/*.json` – booking & contact details, topics, tips, FAQs, affirmations, resources
+- `content/site/*.json` – booking & contact details, photos, topics, tips, FAQs, affirmations, resources
+  (photos.json: hero, Aya's photo and link-preview picture; the build writes them into index.html / links.html)
 - `admin/` – Aya's editor (qouwati.com/admin)
 - `tools/build.py` – turns `content/` into `data/content.json` and `sitemap.xml` on every deploy
 - `netlify/functions/` – chat, comments, reactions, newsletter, analytics

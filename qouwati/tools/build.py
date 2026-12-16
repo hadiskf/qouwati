@@ -65,6 +65,31 @@ def safe_img(v):
     return v if re.fullmatch(r'(/assets/[\w./-]+|https://[^\s"\'<>]+)', v) else None
 
 
+PHOTO_DEFAULT = {'hero': 'assets/img/bg.GIF', 'portrait': 'assets/img/about-me.jpg',
+                 'share': SITE_URL + '/assets/og-image.jpg'}
+
+
+def apply_photos(photos):
+    """Put the photos Aya chose at /admin → Photos into the pages (tags marked data-photo="…").
+    Without a photo the original path stays, and the page shows its drawn artwork instead."""
+    for page in ('index.html', 'links.html'):
+        path = os.path.join(ROOT, page)
+        with open(path, encoding='utf-8') as f:
+            html = f.read()
+
+        def swap(m):
+            tag, kind = m.group(0), m.group(1)
+            value = safe_img(photos.get(kind)) or PHOTO_DEFAULT[kind]
+            if kind == 'share' and value.startswith('/'):
+                value = SITE_URL + value
+            attr = 'content' if tag.startswith('<meta') else 'src'
+            return re.sub(r'\b%s="[^"]*"' % attr, '%s="%s"' % (attr, value.replace('"', '')), tag, count=1)
+        new = re.sub(r'<(?:img|meta)\b[^>]*\bdata-photo="(hero|portrait|share)"[^>]*>', swap, html)
+        if new != html:
+            with open(path, 'w', encoding='utf-8') as f:
+                f.write(new)
+
+
 def build():
     errors = []
     posts = []
@@ -118,7 +143,15 @@ def build():
         if not str(r.get('link', '')).startswith('https://'):
             r['link'] = ''
 
-    out = {'posts': posts, 'topics': topics, 'settings': settings, **site}
+    try:
+        photos = load(os.path.join(ROOT, 'content', 'site', 'photos.json'))
+    except Exception as e:
+        errors.append(f'photos.json: {e}')
+        photos = {}
+    photos = {k: safe_img(photos.get(k)) or '' for k in ('hero', 'portrait', 'share')}
+    apply_photos(photos)
+
+    out = {'posts': posts, 'topics': topics, 'settings': settings, 'photos': photos, **site}
     os.makedirs(os.path.join(ROOT, 'data'), exist_ok=True)
     with open(os.path.join(ROOT, 'data', 'content.json'), 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))

@@ -90,6 +90,7 @@ textarea.body{min-height:18rem;line-height:1.7}
 .topics label{border:1px solid var(--border);border-radius:99px;padding:.35rem .8rem;cursor:pointer;font-size:.9rem;display:flex;gap:.4rem;align-items:center}
 .topics input{width:auto;accent-color:var(--deep)}
 .topics label:has(input:checked){background:var(--deep);color:#fff;border-color:var(--deep)}
+.photo-h{margin-bottom:.8rem}.photo-h h3{font-size:1.3rem}
 .photo{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
 .photo img{width:160px;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}
 .photo .ph{width:160px;height:110px;border-radius:8px;border:1px dashed var(--border);display:grid;place-items:center;color:var(--mid);font-size:.8rem;text-align:center;padding:.5rem}
