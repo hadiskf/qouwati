@@ -1,0 +1,52 @@
+{
+  "items": [
+    {
+      "type": "Book",
+      "title": "The Body Keeps the Score",
+      "title_ar": "الجسد يتذكّر (The Body Keeps the Score)",
+      "text": "Bessel van der Kolk's landmark work on how trauma lives in the body.",
+      "text_ar": "عمل بيسل فان دير كولك المرجعي عن كيف تسكن الصدمة في الجسد.",
+      "link": ""
+    },
+    {
+      "type": "App",
+      "title": "Headspace",
+      "title_ar": "Headspace",
+      "text": "Guided meditation and mindfulness, with an Arabic interface available.",
+      "text_ar": "تأمّل موجّه وتمارين يقظة، مع واجهة باللغة العربية.",
+      "link": "https://www.headspace.com"
+    },
+    {
+      "type": "App",
+      "title": "Youper",
+      "title_ar": "Youper",
+      "text": "A companion app that helps you understand and manage emotions day to day.",
+      "text_ar": "تطبيق يساعدكم على فهم مشاعركم والتعامل معها يومًا بيوم.",
+      "link": "https://www.youper.ai"
+    },
+    {
+      "type": "Crisis Line",
+      "title": "Embrace Lebanon",
+      "title_ar": "خط الحياة – Embrace لبنان",
+      "text": "Free, confidential emotional support. Call 1564.",
+      "text_ar": "دعم نفسي مجاني وسرّي. اتصلوا بالرقم 1564.",
+      "link": "https://embracelebanon.org"
+    },
+    {
+      "type": "Crisis Line",
+      "title": "KAFA helpline – Lebanon",
+      "title_ar": "خط كفى – لبنان",
+      "text": "If someone is hurting you. 24/7: 03 018 019.",
+      "text_ar": "إذا كان أحد يؤذيكم. على مدار الساعة: 03 018 019.",
+      "link": "https://kafa.org.lb"
+    },
+    {
+      "type": "Book",
+      "title": "The Gifts of Imperfection",
+      "title_ar": "هدايا النقص (The Gifts of Imperfection)",
+      "text": "Brené Brown on letting go of who you think you should be.",
+      "text_ar": "برينيه براون عن التخلّي عن الصورة التي تظنّون أنكم يجب أن تكونوا عليها.",
+      "link": ""
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "q": "What does \"قُوَّة\" mean?",
+      "q_ar": "ماذا تعني كلمة «قُوَّة»؟",
+      "a": "\"قُوَّة\" means \"strength\" in Arabic. At Qouwati, strength comes from within — from your thoughts, self-acceptance, and resilience.",
+      "a_ar": "«قُوَّة» تعني القدرة والصلابة. في قُوَّتي، القوة تنبع من الداخل: من أفكاركم، وتقبّلكم لأنفسكم، ومرونتكم."
+    },
+    {
+      "q": "How do I start building self-confidence?",
+      "q_ar": "كيف أبدأ ببناء الثقة بالنفس؟",
+      "a": "It starts with kindness. Speak to yourself with love, focus on your strengths, and remember that growth is a process.",
+      "a_ar": "تبدأ باللطف. تحدّثوا إلى أنفسكم بمحبة، وركّزوا على نقاط قوتكم، وتذكّروا أن النموّ رحلة تأخذ وقتها."
+    },
+    {
+      "q": "What does Qouwati offer?",
+      "q_ar": "ماذا تقدّم قُوَّتي؟",
+      "a": "Reflections from Aya’s diary, practical tips, a daily check-in, breathing exercises, a private gratitude journal, and one-to-one sessions with Aya.",
+      "a_ar": "تأمّلات من يوميات آية، ونصائح عملية، ووقفة يومية مع مشاعركم، وتمارين تنفّس، ودفتر امتنان خاص بكم، وجلسات فردية مع آية."
+    },
+    {
+      "q": "Can I talk to Aya?",
+      "q_ar": "هل يمكنني التحدّث إلى آية؟",
+      "a": "Yes. You can book a 30-minute session online, or send a message through the contact form or WhatsApp.",
+      "a_ar": "نعم. يمكنكم حجز جلسة مدّتها ٣٠ دقيقة عبر الإنترنت، أو إرسال رسالة من خلال نموذج التواصل أو واتساب."
+    }
+  ]
+}

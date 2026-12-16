@@ -11,12 +11,15 @@
 <meta property="og:description" content="Mental wellness, self-love and inner strength by Aya Abdo. All links in one place."/>
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="https://qouwati.com/links"/>
+<meta property="og:image" content="https://qouwati.com/assets/og-image.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
 <meta name="theme-color" content="#c4a882"/>
 <link rel="icon" href="assets/aba.png"/>
 <link rel="apple-touch-icon" href="assets/aba.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Jost:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Jost:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;500&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet"/>
 <script>
   // Match the main site's theme choice; otherwise follow the phone's setting.
   (function(){var t=null;try{t=localStorage.getItem('q_theme');}catch(e){}
@@ -72,62 +75,104 @@ summary .ic{background:rgba(139,58,58,.12)}
 footer{text-align:center;margin-top:2rem;font-size:.7rem;color:var(--light)}
 footer a{color:var(--mocha)}
 @media(prefers-reduced-motion:reduce){.lk{transition:none}.lk:hover{transform:none}}
+
+/* ---- Dec 2026: matches the main site (readable colours, sage accent, artwork, line icons) ---- */
+:root{--taupe:#80612f;--mocha:#7a5c34;--light:#6e5f4d;--mid:#6b5b49;--sage:#4f6a4c;--sage-soft:#e6ede1;
+  --art-b0:#f4e9df;--art-b1:#efdccd;--art-b2:#ebe6d8;--art-b3:#f3e4e0;--art-s0:#e8c4b8;--art-s1:#d9b49b;--art-s2:#b9cbb1;
+  --art-s3:#c9a97e;--art-s4:#e4cfb8;--art-s5:#a9bfa0;--art-glow:#fbf1e4;--art-line:#8b6f47}
+[data-theme=dark]{--taupe:#c4a882;--mocha:#d4a870;--light:#a8987f;--mid:#c2b09a;--sage:#a9c2a0;--sage-soft:#1f2a1e;
+  --art-b0:#241c16;--art-b1:#2b211a;--art-b2:#1f231c;--art-b3:#2a1f1d;--art-s0:#6e4c42;--art-s1:#5e4636;--art-s2:#3d4e3a;
+  --art-s3:#7a5f3d;--art-s4:#4a3a2d;--art-s5:#34452f;--art-glow:#a3836a;--art-line:#c4a882}
+body{position:relative;overflow-x:hidden}
+.banner{position:absolute;inset:0 0 auto 0;height:230px;z-index:-1;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.banner .q-art{width:100%;height:100%}
+.mark{position:fixed;z-index:-1;right:-3rem;bottom:-3rem;font-family:'Aref Ruqaa',serif;font-weight:700;font-size:16rem;line-height:1;
+  color:var(--taupe);opacity:.06;transform:rotate(-6deg);pointer-events:none;user-select:none}
+main{padding-top:4.5rem}
+.av{width:96px;height:96px;border:4px solid var(--bg);background:var(--sage-soft);box-shadow:0 10px 30px rgba(74,55,40,.18)}
+.av .q-art{position:absolute;inset:0;width:100%;height:100%}
+.av .av-l{position:relative;z-index:1;font-family:'Aref Ruqaa',serif;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.ar{font-family:'Aref Ruqaa','Noto Naskh Arabic',serif;font-size:1.25rem}
+.tag{font-size:.92rem}
+.t1{font-size:.98rem}.t2{font-size:.8rem}
+.ic{color:var(--mocha);background:rgba(196,168,130,.14)}
+.ic svg{width:20px;height:20px}
+.lk:hover{border-color:var(--sage)}
+.lk.feat{background:var(--sage);border-color:var(--sage)}
+.lk.feat .ic{color:#fff}.lk.feat .t2{color:rgba(255,255,255,.9)}
+[data-theme=dark] .lk.feat{background:var(--sage);border-color:var(--sage)}
+[data-theme=dark] .lk.feat .ic{color:#1a140e;background:rgba(0,0,0,.1)}
+.sec{font-size:.72rem;color:var(--sage)}
+summary .ic{color:var(--help)}
+.hl .n2{font-size:.75rem}.hl p{font-size:.86rem}
+footer{font-size:.78rem}
+@media(prefers-reduced-motion:reduce){.mark{display:none}}
 </style>
+<script src="assets/icons.js"></script>
+<script src="assets/art.js"></script>
 </head>
 <body>
+<div class="banner" id="banner" aria-hidden="true"></div>
+<div class="mark" aria-hidden="true">قُوَّة</div>
 <main>
   <header class="head">
-    <div class="av" aria-hidden="true">ق<img src="assets/img/about-me.jpg" alt="" onerror="this.remove()"/></div>
+    <div class="av" aria-hidden="true" id="av"><span class="av-l">ق</span><img src="assets/img/about-me.jpg" alt="" onerror="this.remove()"/></div>
     <h1>Qou<span>wati</span></h1>
     <div class="ar" lang="ar">قُوَّتي</div>
     <p class="tag">Mental wellness, self-love &amp; inner strength<br/>by Aya Abdo · Beirut</p>
   </header>
 
   <nav class="links" aria-label="Qouwati links">
-    <a class="lk feat" id="latest" href="/#diary">
-      <span class="ic" aria-hidden="true">📖</span>
+    <a class="lk feat" id="book" href="https://calendly.com/a-ayaabdo26/30min" target="_blank" rel="noopener noreferrer">
+      <span class="ic" aria-hidden="true" data-ic="calendar"></span>
+      <span class="tx"><span class="t1">Book a session with Aya</span><span class="t2">30 minutes, online · pick a time that suits you</span></span>
+      <span class="arw" aria-hidden="true">↗</span>
+    </a>
+    <a class="lk" id="latest" href="/#diary">
+      <span class="ic" aria-hidden="true" data-ic="book"></span>
       <span class="tx"><span class="t1">Latest diary entry</span><span class="t2" id="latest-t">Read Aya's newest reflection</span></span>
       <span class="arw" aria-hidden="true">→</span>
     </a>
     <a class="lk" href="/#start">
-      <span class="ic" aria-hidden="true">🧭</span>
+      <span class="ic" aria-hidden="true" data-ic="leaf"></span>
       <span class="tx"><span class="t1">Start here</span><span class="t2">A reading path for how you feel today</span></span>
       <span class="arw" aria-hidden="true">→</span>
     </a>
     <a class="lk" href="/#feelings">
-      <span class="ic" aria-hidden="true">🎡</span>
+      <span class="ic" aria-hidden="true" data-ic="smile"></span>
       <span class="tx"><span class="t1">Name what you feel</span><span class="t2">Emotion wheel · English &amp; عربي</span></span>
       <span class="arw" aria-hidden="true">→</span>
     </a>
     <a class="lk" href="/#breathing">
-      <span class="ic" aria-hidden="true">🌬️</span>
+      <span class="ic" aria-hidden="true" data-ic="waves"></span>
       <span class="tx"><span class="t1">One-minute breathing</span><span class="t2">4-7-8, box and simple breathing</span></span>
       <span class="arw" aria-hidden="true">→</span>
     </a>
     <a class="lk" href="/#ask">
-      <span class="ic" aria-hidden="true">✦</span>
+      <span class="ic" aria-hidden="true" data-ic="sparkle"></span>
       <span class="tx"><span class="t1">Ask Qouwati</span><span class="t2">Find what Aya has written about how you feel</span></span>
       <span class="arw" aria-hidden="true">→</span>
     </a>
 
     <div class="sec">Stay connected</div>
     <a class="lk" href="/#newsletter">
-      <span class="ic" aria-hidden="true">💌</span>
+      <span class="ic" aria-hidden="true" data-ic="mail"></span>
       <span class="tx"><span class="t1">Weekly reminders by email</span><span class="t2">Gentle affirmations and new entries</span></span>
       <span class="arw" aria-hidden="true">→</span>
     </a>
-    <a class="lk" href="https://www.instagram.com/qouwati" target="_blank" rel="noopener">
-      <span class="ic" aria-hidden="true">📸</span>
-      <span class="tx"><span class="t1">Instagram</span><span class="t2">@qouwati</span></span>
+    <a class="lk" id="ig" href="https://www.instagram.com/qouwati" target="_blank" rel="noopener noreferrer">
+      <span class="ic" aria-hidden="true" data-ic="app"></span>
+      <span class="tx"><span class="t1">Instagram</span><span class="t2" id="ig-t">@qouwati</span></span>
       <span class="arw" aria-hidden="true">↗</span>
     </a>
-    <a class="lk" href="mailto:qouwati@outlook.com">
-      <span class="ic" aria-hidden="true">✉️</span>
-      <span class="tx"><span class="t1">Email Aya</span><span class="t2">qouwati@outlook.com</span></span>
+    <a class="lk" id="mail" href="mailto:qouwati@outlook.com">
+      <span class="ic" aria-hidden="true" data-ic="mail"></span>
+      <span class="tx"><span class="t1">Email Aya</span><span class="t2" id="mail-t">qouwati@outlook.com</span></span>
       <span class="arw" aria-hidden="true">↗</span>
     </a>
     <a class="lk" href="/">
-      <span class="ic" aria-hidden="true">🌿</span>
+      <span class="ic" aria-hidden="true" data-ic="leaf"></span>
       <span class="tx"><span class="t1">Visit the full website</span><span class="t2">qouwati.com</span></span>
       <span class="arw" aria-hidden="true">→</span>
     </a>
@@ -135,7 +180,7 @@ footer a{color:var(--mocha)}
 
   <!-- Keep numbers in sync with netlify/functions/chat.mjs and assets/chat.js -->
   <details class="help">
-    <summary><span class="ic" aria-hidden="true">🆘</span>Need help right now?</summary>
+    <summary><span class="ic" aria-hidden="true" data-ic="heart"></span>Need help right now?</summary>
     <div class="hl">
       <p>If you're struggling or not safe, please talk to a real person. These lines are free and confidential. In immediate danger, call emergency services.</p>
       <a href="tel:1564"><span><span class="n1">Lebanon — National Lifeline (Embrace)</span><span class="n2">Emotional support &amp; suicide prevention</span></span><span class="num">1564</span></a>
@@ -148,12 +193,25 @@ footer a{color:var(--mocha)}
   <footer>© Qouwati · by Aya Abdo · <a href="/">qouwati.com</a></footer>
 </main>
 <script>
-  // Point "Latest diary entry" at the newest published post.
-  fetch('/api/posts').then(function(r){return r.ok?r.json():[];}).then(function(list){
-    if(!Array.isArray(list)||!list.length)return;
-    var p=list.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);})[0];
-    document.getElementById('latest').href='/#post-'+encodeURIComponent(p.id);
-    document.getElementById('latest-t').textContent=p.title;
+  // icons + artwork (assets/icons.js, assets/art.js)
+  document.querySelectorAll('[data-ic]').forEach(function(e){e.innerHTML=qIcon(e.getAttribute('data-ic'));});
+  document.getElementById('banner').innerHTML=qArt('qouwati-links');
+  document.getElementById('av').insertAdjacentHTML('afterbegin',qArt('qouwati-avatar',{topic:'self-love'}));
+</script>
+<script>
+  // Fill in the newest diary entry and Aya's details from what she edits at /admin.
+  fetch('/data/content.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{};}).then(function(c){
+    var list=c.posts||[], st=c.settings||{};
+    if(list.length){
+      var p=list.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);})[0];
+      document.getElementById('latest').href='/#post-'+encodeURIComponent(p.id);
+      document.getElementById('latest-t').textContent=p.title;
+    }
+    var book=document.getElementById('book');
+    if(/^https:\/\//.test(st.calendly_url||''))book.href=st.calendly_url; else if(c.settings)book.hidden=true;
+    var ig=String(st.instagram||'').replace(/^@/,'').replace(/[^\w.]/g,'');
+    if(ig){document.getElementById('ig').href='https://www.instagram.com/'+ig;document.getElementById('ig-t').textContent='@'+ig;}
+    if(/^[^\s@<>"]+@[^\s@<>"]+$/.test(st.email||'')){document.getElementById('mail').href='mailto:'+st.email;document.getElementById('mail-t').textContent=st.email;}
   }).catch(function(){});
 </script>
 </body>

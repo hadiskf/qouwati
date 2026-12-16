@@ -22,8 +22,15 @@
 //   CHAT_ENABLED    — set to "false" to switch the assistant off (help button still works)
 //   CHAT_DAILY_CAP  — max replies per function instance per day (default 1500)
 
-import db from './db.js';
-const { getCollection } = db;
+import crisisCheck from '../../assets/crisis.js';
+let contentCache = { at: 0, data: null };
+async function loadSiteContent(origin) {
+  if (contentCache.data && Date.now() - contentCache.at < 5 * 60 * 1000) return contentCache.data;
+  const r = await fetch(new URL('/data/content.json', origin), { signal: AbortSignal.timeout(5000) });
+  if (!r.ok) throw new Error('content.json ' + r.status);
+  contentCache = { at: Date.now(), data: await r.json() };
+  return contentCache.data;
+}
 
 export const config = {
   path: '/api/chat',
@@ -48,14 +55,14 @@ const HELPLINES = {
   ],
   ar: [
     { label: 'لبنان — الخط الوطني للدعم النفسي (Embrace)', number: '1564', note: 'دعم نفسي والوقاية من الانتحار' },
-    { label: 'لبنان — خط كفى', number: '03 018 019', note: 'إذا كان أحد يؤذيك · ٢٤/٧' },
-    { label: 'لبنان — الطوارئ', number: '112', note: 'الصليب الأحمر: 140' },
+    { label: 'لبنان — خط كفى', number: '03 018 019', note: 'إذا كان أحد يؤذيكم · ٢٤/٧' },
+    { label: 'لبنان — الطوارئ', number: '112', note: 'قوى الأمن · الصليب الأحمر: 140' },
     { label: 'الإمارات — خط الدعم النفسي', number: '800 4673', note: '800-HOPE · ٨ صباحاً – ٨ مساءً' },
   ],
 };
 const CRISIS_TEXT = {
   en: "I'm really glad you told me. What you're feeling matters, and you deserve support from a real person right now — I'm only an AI, so I can't give you the care you deserve. Please reach out to one of these lines. If you're in immediate danger, call emergency services or go to the nearest emergency room. You don't have to go through this alone.",
-  ar: 'أنا ممتن إنك حكيت. شعورك مهم، وبتستاهل دعم من إنسان حقيقي هلق — أنا مجرد ذكاء اصطناعي وما فيني قدّملك المساعدة اللي بتستاهلها. رجاءً تواصل مع أحد هالأرقام. إذا كنت بخطر فوري، اتصل بالطوارئ أو روح على أقرب طوارئ مستشفى. مش لازم تمرق بهالشي لحالك.',
+  ar: 'شكرًا لأنكم أخبرتموني. ما تشعرون به مهم، وتستحقون دعمًا من إنسان حقيقي الآن. أنا مجرد دليل آلي، لذا تواصلوا رجاءً مع أحد هذه الخطوط المجانية. إذا كنتم في خطر مباشر، اتصلوا بالرقم 112 أو 140، أو توجّهوا إلى أقرب قسم طوارئ. لستم وحدكم في هذا.',
 };
 
 // ── Crisis detection ─────────────────────────────────────────────────
@@ -113,13 +120,10 @@ const ARABIZI_PATTERNS = [
   /\b(3am|3a) (yedrebne|yedrobne|yedrabne)\b/,
 ];
 
+// The keyword lists above are kept for reference only. The detector used is assets/crisis.js –
+// the same file the browser runs before a message is ever sent (tests: tools/test_crisis.js).
 export function detectCrisis(text) {
-  const t = normalize(text);
-  if (!t) return false;
-  if (EN_PATTERNS.some(r => r.test(t))) return true;
-  if (ARABIZI_PATTERNS.some(r => r.test(t))) return true;
-  if (AR_PHRASES.some(p => t.includes(p))) return true;
-  return false;
+  return crisisCheck.check(text) === 'crisis';
 }
 
 const isArabic = s => /[؀-ۿ]/.test(s || '');
@@ -337,10 +341,13 @@ export default async (req, context) => {
   while (messages.length && messages[0].role !== 'user') messages.shift();
   const last = messages[messages.length - 1];
   if (!last || last.role !== 'user') return json({ error: 'Please type a message.' }, 400);
-  const lang = isArabic(last.content) ? 'ar' : 'en';
+  // Arabic script → Arabic; Latin letters on the Arabic page (e.g. Arabizi) → the page's language
+  const lang = isArabic(last.content) ? 'ar' : (payload?.lang === 'ar' && !/\b(i|im|the|you|my|me|and|is|am|to|feel|want|how|what)\b/i.test(last.content) ? 'ar' : 'en');
 
   // 1) Crisis pre-check — always, even when the AI is off or rate-limited.
-  if (detectCrisis(last.content)) return crisis(lang);
+  // Also the last two visitor messages together ("I want to" … "die").
+  const recent = messages.filter(m => m.role === 'user').slice(-2).map(m => m.content).join(' ');
+  if (detectCrisis(last.content) || detectCrisis(recent)) return crisis(lang);
 
   if (String(process.env.CHAT_ENABLED).toLowerCase() === 'false')
     return json({ error: lang === 'ar' ? 'المساعد متوقف حالياً.' : 'The assistant is resting right now. Please try again later.' }, 503);
@@ -350,10 +357,16 @@ export default async (req, context) => {
     return json({ error: lang === 'ar' ? 'وصلت للحد اليومي. جرّب بكرا 🌿' : "You've reached today's limit. Please come back tomorrow 🌿" }, 429);
 
   // 2) Load Aya's published content.
+  // (data/content.json – built from the files Aya edits at /admin)
   let posts = [], tips = [], faqs = [];
   try {
-    [posts, tips, faqs] = await Promise.all([getCollection('posts'), getCollection('tips'), getCollection('faqs')]);
-  } catch { /* fall through with whatever loaded */ }
+    const c = await loadSiteContent(new URL(req.url).origin);
+    const L = (o, k) => (lang === 'ar' && o[k + '_ar']) ? o[k + '_ar'] : o[k];
+    posts = (c.posts || []).map(p => ({ id: p.id, status: 'published', tag: p.tag, created_at: p.created_at,
+      title: L(p, 'title'), excerpt: L(p, 'excerpt'), body: L(p, 'body') }));
+    tips = (c.tips || []).map((t, i) => ({ id: i + 1, title: L(t, 'title'), description: L(t, 'text') }));
+    faqs = (c.faqs || []).map((f, i) => ({ id: i + 1, question: L(f, 'q'), answer: L(f, 'a') }));
+  } catch { /* fall through: guide mode still offers the breathing tools and contact */ }
   const published = (Array.isArray(posts) ? posts : []).filter(p => p.status === 'published');
   const tipList = Array.isArray(tips) ? tips : [];
   const guide = () => json({ type: 'answer', mode: 'guide', ...guideAnswer(last.content, { posts: published, tips: tipList }, lang) });

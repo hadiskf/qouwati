@@ -1,0 +1,92 @@
+/* =========================================================
+   QOUWATI – ARABIC (right-to-left)          loaded after enhance.css
+   Applies when <html lang="ar" dir="rtl"> (?lang=ar or the عربي button).
+   ========================================================= */
+
+/* Fonts: Noto Naskh Arabic for headings (the serif's partner), IBM Plex Sans Arabic for text */
+html[lang=ar] body,
+html[lang=ar] button, html[lang=ar] input, html[lang=ar] textarea, html[lang=ar] select {
+  font-family: 'IBM Plex Sans Arabic', 'Jost', sans-serif;
+}
+html[lang=ar] .sec-title, html[lang=ar] .hero-title, html[lang=ar] .c-title, html[lang=ar] .nl-title,
+html[lang=ar] .breath-title, html[lang=ar] .modal-title, html[lang=ar] .know-h, html[lang=ar] .blog-card h3,
+html[lang=ar] .tip-card h3, html[lang=ar] .aff-text, html[lang=ar] .sp-title, html[lang=ar] .next-t,
+html[lang=ar] .faq-title, html[lang=ar] .res-title, html[lang=ar] .fw-name, html[lang=ar] .ig-txt strong {
+  font-family: 'Noto Naskh Arabic', 'Cormorant Garamond', serif;
+  font-style: normal;
+  letter-spacing: 0;
+}
+html[lang=ar] em { font-style: normal; }
+/* letter-spacing and capitals break Arabic letter joining */
+html[lang=ar] * { letter-spacing: 0 !important; text-transform: none !important; }
+html[lang=ar] body { line-height: 1.85; }
+html[lang=ar] .hero-title { line-height: 1.35; }
+html[lang=ar] .sec-title, html[lang=ar] .modal-title { line-height: 1.45; }
+html[lang=ar] .modal-content { line-height: 2; font-size: 1.12rem; }
+html[lang=ar] .eyebrow, html[lang=ar] .hero-eyebrow, html[lang=ar] .nl-eyebrow, html[lang=ar] .c-eyebrow,
+html[lang=ar] .aff-label, html[lang=ar] .sp-eyebrow, html[lang=ar] .next-k, html[lang=ar] .stat-lbl,
+html[lang=ar] .res-type, html[lang=ar] .foot-col h4 { font-size: .9rem; font-weight: 600; }
+html[lang=ar] .nav-links a { font-size: .9rem; }
+html[lang=ar] .btn, html[lang=ar] .nav-cta, html[lang=ar] .read-more, html[lang=ar] .f-btn,
+html[lang=ar] .c-cta, html[lang=ar] .nl-sub, html[lang=ar] .f-submit { font-size: .92rem; }
+
+/* the decorative first letter doesn't work with joined Arabic letters */
+html[lang=ar] .modal-content > p:first-child::first-letter { float: none; font-size: inherit; padding: 0; color: inherit; font-family: inherit; }
+
+/* mirror the new design elements */
+[dir=rtl] .eyebrow::before { order: 1; }
+[dir=rtl] .hero-mark { right: auto; left: -2vw; transform: rotate(6deg); }
+[dir=rtl] .diary-head .ar-mark { left: auto; right: -1rem; }
+[dir=rtl] .blog-card.featured::before { right: auto; left: 1rem; }
+[dir=rtl] .blog-tag { left: auto; right: 1rem; }
+[dir=rtl] .reading-time { right: auto; left: 1rem; }
+[dir=rtl] .next-go { transform: scaleX(-1); }
+[dir=rtl] .tip-save { right: auto; left: 1rem; }
+[dir=rtl] .tip-num::before { direction: ltr; }
+[dir=rtl] .faq-ico { margin-left: 0; margin-right: auto; }
+[dir=rtl] .modal-close { right: auto; left: 1.2rem; }
+[dir=rtl] .qc-launch { right: auto; left: 1.5rem; }
+[dir=rtl] .qc-panel { right: auto; left: 1.5rem; }
+[dir=rtl] .help-fab, [dir=rtl] #help-fab { left: auto; right: 1.5rem; }
+[dir=rtl] .scroll-hint { direction: rtl; }
+[dir=rtl] .hero-badge .badge-en { display: none; }        /* the Arabic word says it already */
+[dir=rtl] .sp-step { text-align: right; }
+[dir=rtl] .fw-svg text { direction: rtl; }
+[dir=rtl] .ig-go, [dir=rtl] .res-link span, [dir=rtl] .read-more span { display: inline-block; }
+html[lang=ar] .fw-main { font-size: 15px; font-weight: 600; }
+html[lang=ar] .fw-sub { font-size: 10px; opacity: .8; }
+/* numbers, emails and phone numbers stay left-to-right inside Arabic text */
+[dir=rtl] [dir=ltr] { unicode-bidi: isolate; }
+
+/* the language button */
+.lang-btn { padding: .35rem .75rem; border: 1px solid var(--border); border-radius: 100px; font-size: .85rem;
+  color: var(--deep); background: transparent; cursor: pointer; font-family: 'IBM Plex Sans Arabic', 'Noto Naskh Arabic', sans-serif; }
+.lang-btn:hover { border-color: var(--taupe); }
+html[lang=ar] .lang-btn { font-family: 'Jost', sans-serif; }
+
+/* phones: the header row must fit (logo + language + search + theme + menu) */
+@media (max-width: 600px) {
+  .logo-sub [data-i18n="logo.by"] { display: none; }
+  .lang-btn { padding: .2rem .55rem; font-size: .78rem; }
+  .nav-acts { gap: .35rem; }
+  #hdr nav { min-width: 0; }
+  .logo-main { font-size: 1.5rem; }
+}
+.mob-book { color: var(--sage) !important; font-weight: 600; }
+
+/* grid items may shrink (long Arabic dates and wide inputs pushed the page sideways on phones) */
+.grat-grid > *, .about-grid > *, .contact-grid > *, .nl-grid > * { min-width: 0; }
+.grat-input { min-width: 0; width: 100%; }
+[dir=rtl] .about-badge { right: auto; left: -15px; }
+/* slide-in animations come from the reading side in Arabic (and never push the page sideways) */
+[dir=rtl] .rl:not(.vis) { transform: translateX(28px); }
+[dir=rtl] .rr:not(.vis) { transform: translateX(-28px); }
+@media (max-width: 900px) { [dir=rtl] .rl:not(.vis), [dir=rtl] .rr:not(.vis) { transform: translateY(18px); } }
+
+/* chat fills the whole phone screen in Arabic too (the desktop left offset was pushing it off the edge) */
+@media (max-width: 600px) {
+  [dir=rtl] .qc-panel { left: 0; right: 0; }
+}
+/* back-to-top moves to the empty side in Arabic, away from the reading path numbers */
+[dir=rtl] .btt { right: auto !important; left: 2rem; }
+@media (max-width: 600px) { [dir=rtl] .btt { left: 1rem; } }

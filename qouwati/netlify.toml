@@ -1,30 +1,10 @@
 [build]
   publish = "."
   functions = "netlify/functions"
-  command = "echo 'No build needed'"
+  command = "python3 tools/build.py"
 
 [functions]
   node_bundler = "esbuild"
-
-[[redirects]]
-  from = "/api/posts"
-  to   = "/.netlify/functions/posts"
-  status = 200
-
-[[redirects]]
-  from = "/api/tips"
-  to   = "/.netlify/functions/tips"
-  status = 200
-
-[[redirects]]
-  from = "/api/faqs"
-  to   = "/.netlify/functions/faqs"
-  status = 200
-
-[[redirects]]
-  from = "/api/testimonials"
-  to   = "/.netlify/functions/testimonials"
-  status = 200
 
 [[redirects]]
   from = "/api/comments"
@@ -47,19 +27,10 @@
   status = 200
 
 [[redirects]]
-  from = "/sitemap.xml"
-  to   = "/.netlify/functions/sitemap"
-  status = 200
-
-[[redirects]]
   from = "/links"
   to   = "/links.html"
   status = 200
 
-[[redirects]]
-  from = "/*"
-  to   = "/index.html"
-  status = 200
 
 [[headers]]
   for = "/*"
@@ -68,3 +39,13 @@
     X-XSS-Protection = "1; mode=block"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Aya's editor and the content file must never be cached for long
+[[headers]]
+  for = "/data/content.json"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    Cache-Control = "no-cache"
