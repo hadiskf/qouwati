@@ -1,19 +1,56 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="noindex" />
-    <title>Qouwati – Editor</title>
-    <link rel="icon" type="image/png" href="/assets/aba.png" />
-  </head>
-  <body>
-    <!-- Sveltia CMS, pinned + integrity-checked. To update: change the version and the
-         sha384 hash together (see README → "Updating the editor"). -->
-    <script
-      src="https://unpkg.com/@sveltia/cms@0.271.2/dist/sveltia-cms.js"
-      integrity="sha384-4hRmbcy/P9ebtis2iErVAVn8kB4/28aak1911An7UaXd/nRNA9PZHcd2FQC3l1JE"
-      crossorigin="anonymous"
-    ></script>
-  </body>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>Qouwati · Editor</title>
+<link rel="icon" type="image/png" href="/assets/aba.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="editor.css"/>
+</head>
+<body>
+<noscript>The editor needs JavaScript.</noscript>
+
+<!-- sign in -->
+<main id="login" class="login" hidden>
+  <form id="login-form" class="login-card" autocomplete="on">
+    <div class="brand"><span class="brand-en">Qou<em>wati</em></span><span class="brand-ar" lang="ar">قُوَّتي</span></div>
+    <h1>Editor</h1>
+    <label for="u">Username</label>
+    <input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required/>
+    <label for="p">Password</label>
+    <div class="pw"><input id="p" name="password" type="password" autocomplete="current-password" required/><button type="button" id="pw-show" class="link" aria-label="Show password">Show</button></div>
+    <p id="login-err" class="err" role="alert"></p>
+    <button class="btn primary wide" type="submit" id="login-btn">Sign in</button>
+  </form>
+</main>
+
+<!-- editor -->
+<div id="app" class="app" hidden>
+  <header class="top">
+    <div class="brand small"><span class="brand-en">Qou<em>wati</em></span><span class="brand-ar" lang="ar">قُوَّتي</span><span class="tag">Editor</span></div>
+    <div class="top-act">
+      <a class="link" href="/" target="_blank" rel="noopener">View site ↗</a>
+      <button class="link" id="logout" type="button">Sign out</button>
+    </div>
+  </header>
+  <nav class="nav" id="nav" aria-label="Sections">
+    <button data-view="diary">My Diary</button>
+    <button data-view="topics">Topics</button>
+    <button data-view="settings">Booking &amp; contact</button>
+    <button data-view="tips">Tips</button>
+    <button data-view="faqs">Questions</button>
+    <button data-view="affirmations">Affirmations</button>
+    <button data-view="resources">Resources</button>
+  </nav>
+  <section id="view" class="view" tabindex="-1"></section>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="busy" class="busy" hidden><span></span></div>
+<script src="editor.js"></script>
+</body>
 </html>

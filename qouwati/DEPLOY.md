@@ -17,15 +17,19 @@ Aya never touches code: she edits in /admin, each Save is a commit to GitHub, Ne
 | Publish directory | `.` (relative to the base directory) |
 | Functions directory | `netlify/functions` |
 
-## Aya's editor (one-time setup)
-1. GitHub → Settings → Developer settings → OAuth Apps → New OAuth App
-   - Homepage URL: `https://qouwati.com`
-   - Authorization callback URL: `https://api.netlify.com/auth/done`
-2. Copy the Client ID and generate a Client secret.
-3. Netlify → Site configuration → Access & security → OAuth → Install provider → GitHub → paste both.
-4. GitHub repo `hadiskf/qouwati` → Settings → Collaborators → add Aya's GitHub account (Write).
+## Aya's editor (qouwati.com/admin)
+Aya signs in with one username and password – no GitHub account. Saves go to the
+content files through `netlify/functions/admin.mjs`, which holds the GitHub key; Netlify
+then rebuilds. 5 wrong passwords block that connection for 15 minutes.
 
-Only accounts with write access to the repo can sign in and save. Visitors cannot edit anything.
+One-time setup (Netlify → Project configuration → Environment variables):
+| Name | Value |
+|---|---|
+| `ADMIN_USERNAME` | the username Aya types |
+| `ADMIN_PASSWORD` | her password, at least 10 characters (changing it signs everyone out) |
+| `GITHUB_TOKEN` | GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate: Repository access *Only select repositories* → `hadiskf/qouwati`; Permissions → Repository → **Contents: Read and write**. Pick the longest expiry and renew it before it ends (the editor says so if it expires). |
+
+After adding them, trigger a new deploy so the functions see them.
 
 ## Environment variables (Netlify → Site configuration → Environment variables)
 | Name | Used for |
