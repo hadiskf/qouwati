@@ -1,8 +1,34 @@
 {
   "items": [
-    {"name": "Mental Health", "name_ar": "الصحة النفسية", "art": "ripples"},
-    {"name": "Mindfulness", "name_ar": "اليقظة الذهنية", "art": "crescent"},
-    {"name": "Self-Love", "name_ar": "محبة الذات", "art": "circles"},
-    {"name": "Wellness", "name_ar": "العافية", "art": "leaf"}
+    {
+      "name": "Mental Health",
+      "name_ar": "الصحة النفسية",
+      "art": "ripples"
+    },
+    {
+      "name": "Mindfulness",
+      "name_ar": "اليقظة الذهنية",
+      "art": "crescent"
+    },
+    {
+      "name": "Self-Love",
+      "name_ar": "محبة الذات",
+      "art": "circles"
+    },
+    {
+      "name": "Wellness",
+      "name_ar": "العافية",
+      "art": "leaf"
+    },
+    {
+      "name": "Growth",
+      "name_ar": "النموّ",
+      "art": "leaf"
+    },
+    {
+      "name": "Reflection",
+      "name_ar": "تأمّل",
+      "art": "sun"
+    }
   ]
 }
