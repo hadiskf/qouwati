@@ -15,14 +15,14 @@
     {
       "q": "What does Qouwati offer?",
       "q_ar": "ماذا تقدّم قُوَّتي؟",
-      "a": "Reflections from Aya’s diary, practical tips, a daily check-in, breathing exercises, a private gratitude journal, and one-to-one sessions with Aya.",
-      "a_ar": "تأمّلات من يوميات آية، ونصائح عملية، ووقفة يومية مع مشاعركم، وتمارين تنفّس، ودفتر امتنان خاص بكم، وجلسات فردية مع آية."
+      "a": "Reflections from Aya’s diary, practical tips, a daily check-in, breathing exercises and a private gratitude journal.",
+      "a_ar": "تأمّلات من يوميات آية، ونصائح عملية، ووقفة يومية مع مشاعركم، وتمارين تنفّس، ودفتر امتنان خاص بكم."
     },
     {
       "q": "Can I talk to Aya?",
       "q_ar": "هل يمكنني التحدّث إلى آية؟",
-      "a": "Yes. You can book a 15-minute session online, or send a message through the contact form or WhatsApp.",
-      "a_ar": "نعم. يمكنكم حجز جلسة مدّتها ١٥ دقيقة عبر الإنترنت، أو إرسال رسالة من خلال نموذج التواصل أو واتساب."
+      "a": "Yes. You can send her a message through the contact form or WhatsApp.",
+      "a_ar": "نعم. يمكنكم مراسلتها من خلال نموذج التواصل أو واتساب."
     }
   ]
 }

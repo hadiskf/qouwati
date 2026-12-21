@@ -413,3 +413,6 @@ footer { padding-bottom: 7.5rem; }
 #contact .c-social a { font-size: .9rem; color: var(--deep); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 @media (max-width: 600px) { footer { padding-bottom: 8rem; } }
+
+/* booking turned off in the editor (empty booking link): hide every "Book a session" button */
+[data-book][hidden], #m-book[hidden] { display: none !important; }
