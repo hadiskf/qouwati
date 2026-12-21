@@ -21,8 +21,8 @@
     {
       "q": "Can I talk to Aya?",
       "q_ar": "هل يمكنني التحدّث إلى آية؟",
-      "a": "Yes. You can book a 30-minute session online, or send a message through the contact form or WhatsApp.",
-      "a_ar": "نعم. يمكنكم حجز جلسة مدّتها ٣٠ دقيقة عبر الإنترنت، أو إرسال رسالة من خلال نموذج التواصل أو واتساب."
+      "a": "Yes. You can book a 15-minute session online, or send a message through the contact form or WhatsApp.",
+      "a_ar": "نعم. يمكنكم حجز جلسة مدّتها ١٥ دقيقة عبر الإنترنت، أو إرسال رسالة من خلال نموذج التواصل أو واتساب."
     }
   ]
 }

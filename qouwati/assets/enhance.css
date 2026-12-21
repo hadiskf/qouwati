@@ -408,7 +408,8 @@ html[dir=rtl] .modal-content > p:first-child::first-letter { float: right; paddi
 
 /* footer Instagram: icon + handle, and room so the floating chat / back-to-top buttons never cover it */
 footer { padding-bottom: 7.5rem; }
-.foot-social a { width: auto; height: auto; min-height: 40px; padding: .45rem 1rem; gap: .55rem; border-radius: 99px; font-size: .85rem; letter-spacing: .02em; }
-.foot-social a svg { flex: none; }
+#contact .c-social a, .foot-social a { width: auto; height: auto; min-height: 40px; padding: .45rem 1rem; gap: .55rem; border-radius: 99px; font-size: .85rem; letter-spacing: .02em; }
+.foot-social a svg, #contact .c-social a svg { flex: none; }
+#contact .c-social a { font-size: .9rem; color: var(--deep); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 @media (max-width: 600px) { footer { padding-bottom: 8rem; } }
