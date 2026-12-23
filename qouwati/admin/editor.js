@@ -8,6 +8,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
   var state = { posts: [], site: {}, view: 'diary', dirty: false, editing: null };
+  var VIEWS = {};   // extra sections registered by editor-more.js
   // photos uploaded in this visit are shown from the device: the website only has them after its next update
   var local = {};
   function imgTag(path, alt, style) {
@@ -91,8 +92,8 @@
   function go(view, keepScroll) {
     state.view = view; setDirty(false); state.editing = null;
     $$('#nav button').forEach(function (b) { b.toggleAttribute('aria-current', b.dataset.view === view); if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); });
-    var v = $('#view'); v.oninput = null;
-    if (view === 'diary') renderDiary(); else if (view === 'settings') renderSettings(); else if (view === 'photos') renderPhotos(); else renderList(view);
+    var v = $('#view'); v.oninput = null; v.className = 'view';
+    if (VIEWS[view]) VIEWS[view](); else if (view === 'diary') renderDiary(); else if (view === 'settings') renderSettings(); else if (view === 'photos') renderPhotos(); else renderList(view);
     if (!keepScroll) window.scrollTo(0, 0);
     v.focus({ preventScroll: true });
   }
@@ -107,7 +108,7 @@
     var ar = opts.ar ? ' dir="rtl" lang="ar"' : '';
     var req = opts.required ? ' class="req"' : '';
     var input = opts.textarea
-      ? '<textarea id="' + id + '"' + ar + (opts.rows ? ' rows="' + opts.rows + '"' : '') + (opts.cls ? ' class="' + opts.cls + '"' : '') + '>' + esc(value) + '</textarea>'
+      ? '<textarea id="' + id + '"' + ar + (opts.rows ? ' rows="' + opts.rows + '"' : '') + (opts.cls ? ' class="' + opts.cls + '"' : '') + (opts.ph ? ' placeholder="' + esc(opts.ph) + '"' : '') + '>' + esc(value) + '</textarea>'
       : '<input id="' + id + '"' + ar + ' value="' + esc(value) + '"' + (opts.type ? ' type="' + opts.type + '"' : '') + (opts.ph ? ' placeholder="' + esc(opts.ph) + '"' : '') + '/>';
     return '<div class="field"><label for="' + id + '"' + req + '>' + label + '</label>' + input + (opts.hint ? '<p class="hint">' + opts.hint + '</p>' : '') + '</div>';
   }
@@ -569,6 +570,10 @@
     }
     return out.join('\n');
   }
+
+  // shared with editor-more.js (Website, Chat, Stats, History)
+  window.QE = { $: $, $$: $$, esc: esc, api: api, state: state, toast: toast, busy: busy, setDirty: setDirty, leaveOk: leaveOk,
+    field: field, val: val, go: function (v) { go(v); }, saveSite: saveSite, views: VIEWS, reload: start, SAVED: SAVED };
 
   // ── go ──────────────────────────────────────────────────────────────────
   api('me').then(start).catch(function (e) { if (e.message !== 'signed out') showLogin(/not set up/.test(e.message) ? e.message : ''); });

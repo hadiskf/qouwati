@@ -22,11 +22,6 @@
   status = 200
 
 [[redirects]]
-  from = "/api/analytics"
-  to   = "/.netlify/functions/analytics"
-  status = 200
-
-[[redirects]]
   from = "/links"
   to   = "/links.html"
   status = 200

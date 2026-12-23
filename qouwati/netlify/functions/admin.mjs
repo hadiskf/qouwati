@@ -13,7 +13,9 @@
 // Routes (all under /api/admin):
 //   POST login {username,password} · POST logout · GET me
 //   GET content · PUT file {path,data,sha} · DELETE file {path,sha} · POST upload {name,data}
+//   GET history · POST undo {sha} · GET stats?days=30
 import crypto from 'node:crypto';
+import { readDay } from './stats.mjs';
 
 export const config = { path: ['/api/admin', '/api/admin/*'] };
 
@@ -131,7 +133,66 @@ function ghError(r) {
 }
 
 // ── what may be saved ──────────────────────────────────────────────────────
-const SITE_FILES = ['settings', 'photos', 'topics', 'tips', 'faqs', 'affirmations', 'resources'];
+const SITE_FILES = ['settings', 'photos', 'site', 'topics', 'tips', 'faqs', 'affirmations', 'resources'];
+
+// website settings – same rules as tools/site_settings.py and assets/site-config.js
+const S_COLORS = ['deep', 'char', 'mid', 'mocha', 'taupe', 'gold', 'bg', 'surface', 'sand'];
+const S_FONTS = {
+  head: ['Cormorant Garamond', 'Playfair Display', 'Lora', 'Fraunces', 'DM Serif Display', 'Libre Baskerville'],
+  body: ['Jost', 'Inter', 'Nunito Sans', 'Lato', 'Work Sans', 'Poppins'],
+  ar_head: ['Noto Naskh Arabic', 'Amiri', 'El Messiri', 'Reem Kufi', 'Markazi Text'],
+  ar_body: ['IBM Plex Sans Arabic', 'Tajawal', 'Cairo', 'Almarai', 'Noto Kufi Arabic', 'Readex Pro'],
+};
+const S_SECTIONS = ['hero', 'affirmation', 'start', 'about', 'tips', 'diary', 'breathing', 'gratitude', 'testimonials', 'faq', 'contact'];
+const S_KEY = /^[a-z0-9_.:-]{1,60}$/i;
+const S_HREF = /^(https:\/\/[^\s"'<>]+|mailto:[^\s"'<>]+|tel:[+\d\s()-]+|#[A-Za-z][\w-]*|\/[\w\-./?=&#%]*)$/;
+function cleanSiteCfg(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Bad('Empty website settings');
+  const pairs = (o, max, keyOk, n, name) => {
+    if (o === undefined) return {};
+    if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Bad(name + ' are not valid');
+    const e = Object.entries(o); if (e.length > max) throw new Bad('Too many ' + name);
+    const out = {};
+    for (const [k, v] of e) {
+      if (!keyOk(k) || !v || typeof v !== 'object') throw new Bad(name + ': "' + String(k).slice(0, 40) + '" is not allowed');
+      const en = str(v.en, n, name).trim(), ar = str(v.ar, n, name).trim();
+      if (en || ar) out[k] = { en, ar };
+    }
+    return out;
+  };
+  const texts = pairs(d.texts, 500, k => S_KEY.test(k), 3000, 'Texts');
+  const words = pairs(d.words, 200, k => typeof k === 'string' && k.length > 0 && k.length <= 300, 1000, 'Labels');
+  if (d.hidden !== undefined && !Array.isArray(d.hidden)) throw new Bad('Hidden items are not valid');
+  const hidden = [...new Set((d.hidden || []).slice(0, 500).filter(h => typeof h === 'string' && S_KEY.test(h)))].sort();
+  const links = {};
+  if (d.links !== undefined) {
+    if (!d.links || typeof d.links !== 'object' || Array.isArray(d.links)) throw new Bad('Links are not valid');
+    const e = Object.entries(d.links); if (e.length > 300) throw new Bad('Too many links');
+    for (const [k, v] of e) {
+      const h = str(v, 500, 'Link').trim(); if (!h) continue;
+      if (!S_KEY.test(k)) throw new Bad('Link "' + String(k).slice(0, 40) + '" is not allowed');
+      if (!S_HREF.test(h)) throw new Bad('Link "' + h.slice(0, 60) + '" must start with https://, mailto:, tel:, # or /');
+      links[k] = h;
+    }
+  }
+  if (d.order !== undefined && !Array.isArray(d.order)) throw new Bad('Section order is not valid');
+  const order = [...new Set((d.order || []).filter(i => S_SECTIONS.includes(i)))];
+  const theme = d.theme && typeof d.theme === 'object' ? d.theme : {};
+  const colors = {}, fonts = {};
+  for (const [k, v] of Object.entries(theme.colors || {})) {
+    if (!S_COLORS.includes(k) || typeof v !== 'string' || !/^#[0-9a-f]{6}$/i.test(v)) throw new Bad('Colour "' + String(k).slice(0, 20) + '" is not valid');
+    colors[k] = v.toLowerCase();
+  }
+  for (const [k, v] of Object.entries(theme.fonts || {})) {
+    if (!S_FONTS[k] || !S_FONTS[k].includes(v)) throw new Bad('Font "' + String(v).slice(0, 40) + '" is not available');
+    fonts[k] = v;
+  }
+  const chat = d.chat && typeof d.chat === 'object' ? d.chat : {};
+  return {
+    texts, words, hidden, links, order, theme: { colors, fonts },
+    chat: { enabled: chat.enabled !== false, greeting: str(chat.greeting, 300, 'Greeting').trim(), greeting_ar: str(chat.greeting_ar, 300, 'Arabic greeting').trim() },
+  };
+}
 const ART = ['ripples', 'crescent', 'circles', 'leaf', 'sun'];
 const RES_TYPES = ['Book', 'App', 'Crisis Line'];
 
@@ -193,6 +254,7 @@ function cleanSite(name, d) {
         location_ar: str(d.location_ar, 80, 'Arabic location').trim(),
       };
     }
+    case 'site': return cleanSiteCfg(d);
     case 'photos': {
       if (!d || typeof d !== 'object') throw new Bad('Empty photos');
       const out = {};
@@ -310,6 +372,69 @@ async function upload(req) {
   return json(200, { ok: true, path: '/assets/uploads/' + name });
 }
 
+// ── history & undo (every save is a GitHub commit) ─────────────────────────
+async function history() {
+  const r = await gh(`/repos/${REPO()}/commits?sha=${encodeURIComponent(BRANCH())}&path=${encodeURIComponent(ROOT() + 'content')}&per_page=50`);
+  if (r.status !== 200) return ghError(r);
+  return json(200, { items: (r.data || []).map(c => ({
+    sha: c.sha, message: String(c.commit?.message || '').split('\n')[0].slice(0, 200), date: c.commit?.committer?.date || c.commit?.author?.date || '',
+  })) });
+}
+async function fileAt(path, ref) {
+  const r = await gh(`/repos/${REPO()}/contents/${path}?ref=${encodeURIComponent(ref)}`);
+  if (r.status === 404) return null;
+  if (r.status !== 200) throw Object.assign(new Error('gh'), { gh: r });
+  return { sha: r.data.sha, content: r.data.content };
+}
+async function undo(req) {
+  const b = await body(req, 2000);
+  if (!/^[0-9a-f]{7,40}$/.test(String(b.sha || ''))) throw new Bad('Unknown save');
+  const c = await gh(`/repos/${REPO()}/commits/${b.sha}`);
+  if (c.status !== 200) return ghError(c);
+  const parent = c.data.parents?.[0]?.sha;
+  if (!parent) throw new Bad('This save cannot be undone');
+  // only saves made in the editor (never website code updates, which can touch many files at once)
+  if (!/^Editor: /.test(String(c.data.commit?.message || ''))) throw new Bad('Only saves made in the editor can be undone here');
+  const files = (c.data.files || []).map(f => f.filename).filter(f => f.startsWith(ROOT() + 'content/') && f.endsWith('.json'));
+  if (!files.length) throw new Bad('This save did not change any content');
+  const label = String(c.data.commit?.message || '').split('\n')[0].replace(/^Editor: /, '').slice(0, 120);
+  const done = [];
+  try {
+    for (const f of files) {
+      const before = await fileAt(f, parent), now = await fileAt(f, BRANCH());
+      if (before) {
+        if (now && now.sha === before.sha) continue;
+        const r = await gh(`/repos/${REPO()}/contents/${f}`, { method: 'PUT', body: JSON.stringify({
+          message: 'Editor: undo "' + label + '"', content: String(before.content).replace(/\n/g, ''), branch: BRANCH(), ...(now ? { sha: now.sha } : {}) }) });
+        if (r.status !== 200 && r.status !== 201) return ghError(r);
+      } else if (now) {
+        const r = await gh(`/repos/${REPO()}/contents/${f}`, { method: 'DELETE', body: JSON.stringify({
+          message: 'Editor: undo "' + label + '"', sha: now.sha, branch: BRANCH() }) });
+        if (r.status !== 200) return ghError(r);
+      }
+      done.push(f.split('/').pop());
+    }
+  } catch (e) { if (e.gh) return ghError(e.gh); throw e; }
+  return json(200, { ok: true, files: done });
+}
+
+// ── visitor stats (daily totals kept by stats.mjs) ─────────────────────────
+async function stats(daysParam) {
+  const days = Math.min(Math.max(parseInt(daysParam, 10) || 30, 1), 365);
+  const out = { days: [], total: 0, pages: {}, posts: {}, lang: {}, device: {}, ref: {} };
+  const add = (o, src) => { for (const [k, v] of Object.entries(src || {})) o[k] = (o[k] || 0) + (Number(v) || 0); };
+  const list = [];
+  for (let i = days - 1; i >= 0; i--) list.push(new Date(Date.now() - i * 864e5).toISOString().slice(0, 10));
+  const rows = await Promise.all(list.map(d => readDay(d).catch(() => null)));
+  rows.forEach((r, i) => {
+    out.days.push({ day: list[i], views: r?.views || 0, reads: Object.values(r?.posts || {}).reduce((a, b) => a + b, 0) });
+    if (!r) return;
+    out.total += r.views || 0;
+    add(out.pages, r.pages); add(out.posts, r.posts); add(out.lang, r.lang); add(out.device, r.device); add(out.ref, r.ref);
+  });
+  return json(200, out);
+}
+
 export default async (req, context) => {
   const route = new URL(req.url).pathname.replace(/^\/api\/admin\/?/, '');
   const ip = context?.ip || req.headers.get('x-nf-client-connection-ip') || 'unknown';
@@ -340,6 +465,9 @@ export default async (req, context) => {
     if (route === 'file' && req.method === 'PUT') return await putFile(req);
     if (route === 'file' && req.method === 'DELETE') return await deleteFile(req);
     if (route === 'upload' && req.method === 'POST') return await upload(req);
+    if (route === 'history' && req.method === 'GET') return await history();
+    if (route === 'undo' && req.method === 'POST') return await undo(req);
+    if (route === 'stats' && req.method === 'GET') return await stats(new URL(req.url).searchParams.get('days'));
     return json(404, { error: 'Not found' });
   } catch (e) {
     if (e instanceof Bad) return json(400, { error: e.message });

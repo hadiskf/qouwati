@@ -352,6 +352,13 @@ export default async (req, context) => {
   if (String(process.env.CHAT_ENABLED).toLowerCase() === 'false')
     return json({ error: lang === 'ar' ? 'المساعد متوقف حالياً.' : 'The assistant is resting right now. Please try again later.' }, 503);
 
+  // Aya can switch the chat off at /admin → Chat (the crisis check above still always runs)
+  try {
+    const site = await loadSiteContent(new URL(req.url).origin);
+    if (site?.chat?.enabled === false)
+      return json({ error: lang === 'ar' ? 'المساعد متوقف حالياً.' : 'The assistant is resting right now. Please try again later.' }, 503);
+  } catch { /* content unavailable: carry on */ }
+
   const ip = context?.ip || req.headers.get('x-nf-client-connection-ip') || 'unknown';
   if (!allow(ip))
     return json({ error: lang === 'ar' ? 'وصلت للحد اليومي. جرّب بكرا 🌿' : "You've reached today's limit. Please come back tomorrow 🌿" }, 429);

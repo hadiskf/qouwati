@@ -6,13 +6,13 @@
 /* Fonts: Noto Naskh Arabic for headings (the serif's partner), IBM Plex Sans Arabic for text */
 html[lang=ar] body,
 html[lang=ar] button, html[lang=ar] input, html[lang=ar] textarea, html[lang=ar] select {
-  font-family: 'IBM Plex Sans Arabic', 'Jost', sans-serif;
+  font-family: var(--f-ar-body);
 }
 html[lang=ar] .sec-title, html[lang=ar] .hero-title, html[lang=ar] .c-title, html[lang=ar] .nl-title,
 html[lang=ar] .breath-title, html[lang=ar] .modal-title, html[lang=ar] .know-h, html[lang=ar] .blog-card h3,
 html[lang=ar] .tip-card h3, html[lang=ar] .aff-text, html[lang=ar] .sp-title, html[lang=ar] .next-t,
 html[lang=ar] .faq-title, html[lang=ar] .res-title, html[lang=ar] .fw-name, html[lang=ar] .ig-txt strong {
-  font-family: 'Noto Naskh Arabic', 'Cormorant Garamond', serif;
+  font-family: var(--f-ar-head);
   font-style: normal;
   letter-spacing: 0;
 }
@@ -60,9 +60,9 @@ html[lang=ar] .fw-sub { font-size: 10px; opacity: .8; }
 
 /* the language button */
 .lang-btn { padding: .35rem .75rem; border: 1px solid var(--border); border-radius: 100px; font-size: .85rem;
-  color: var(--deep); background: transparent; cursor: pointer; font-family: 'IBM Plex Sans Arabic', 'Noto Naskh Arabic', sans-serif; }
+  color: var(--deep); background: transparent; cursor: pointer; font-family: var(--f-ar-body); }
 .lang-btn:hover { border-color: var(--taupe); }
-html[lang=ar] .lang-btn { font-family: 'Jost', sans-serif; }
+html[lang=ar] .lang-btn { font-family:var(--f-body); }
 
 /* phones: the header row must fit (logo + language + search + theme + menu) */
 @media (max-width: 600px) {

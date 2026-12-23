@@ -5,6 +5,12 @@
 - `content/site/*.json` – booking & contact details, photos, topics, tips, FAQs, affirmations, resources
   (photos.json: hero, Aya's photo and link-preview picture; the build writes them into index.html / links.html)
 - `admin/` – Aya's editor (qouwati.com/admin)
+- `content/site/site.json` – Website & buttons + Chat settings (texts EN/AR, links, show/hide, section order,
+  colours, fonts, chat on/off and greeting). The build writes them into `<script id="site-config">` of
+  index.html / links.html; `assets/site-config.js` applies them. `data/site-defaults.json` (built) lists
+  everything editable for the editor.
+- `netlify/functions/stats.mjs` – privacy-friendly visit counter (`/api/hit`, daily totals in Netlify Blobs,
+  no cookies or IPs) shown in /admin → Stats. History/Undo uses GitHub commits made by the editor.
 - `tools/build.py` – turns `content/` into `data/content.json` and `sitemap.xml` on every deploy
 - `netlify/functions/` – chat, comments, reactions, newsletter, analytics
 

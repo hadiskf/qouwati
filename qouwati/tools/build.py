@@ -90,6 +90,9 @@ def apply_photos(photos):
                 f.write(new)
 
 
+import site_settings  # noqa: E402  (tools/site_settings.py)
+
+
 def build():
     errors = []
     posts = []
@@ -151,7 +154,20 @@ def build():
     photos = {k: safe_img(photos.get(k)) or '' for k in ('hero', 'portrait', 'share')}
     apply_photos(photos)
 
-    out = {'posts': posts, 'topics': topics, 'settings': settings, 'photos': photos, **site}
+    # website settings (texts, links, show/hide, order, colours, fonts, chat) → into the pages
+    try:
+        site_cfg = site_settings.clean(load(os.path.join(ROOT, 'content', 'site', 'site.json')))
+    except FileNotFoundError:
+        site_cfg = site_settings.clean({})
+    except Exception as e:
+        errors.append(f'site.json: {e}')
+        site_cfg = site_settings.clean({})
+    site_settings.inject(ROOT, site_cfg)
+    with open(os.path.join(ROOT, 'data', 'site-defaults.json'), 'w', encoding='utf-8') as f:
+        json.dump(site_settings.defaults(ROOT), f, ensure_ascii=False, separators=(',', ':'))
+
+    out = {'posts': posts, 'topics': topics, 'settings': settings, 'photos': photos,
+           'chat': {'enabled': site_cfg['chat']['enabled']}, **site}
     os.makedirs(os.path.join(ROOT, 'data'), exist_ok=True)
     with open(os.path.join(ROOT, 'data', 'content.json'), 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))

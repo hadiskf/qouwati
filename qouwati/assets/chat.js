@@ -6,6 +6,9 @@
    ========================================================= */
 (function () {
   'use strict';
+  // Aya can switch the chat off or change its greeting at /admin → Chat
+  var CHATCFG = (window.QCFG && window.QCFG.chat) ? window.QCFG.chat() : { enabled: true, greeting: '', greeting_ar: '' };
+  if (!CHATCFG.enabled) return;
 
   // Keep in sync with HELPLINES in netlify/functions/chat.mjs
   var HELPLINES = [
@@ -168,8 +171,9 @@
   function welcome() {
     log.innerHTML = '';
     userTurns = [];
-    addBot(T("Hi, I'm Ask Qouwati 🌿 I can help you find what Aya has written about how you're feeling — in English or Arabic. What's on your mind?",
-             'أهلًا، أنا «اسألوا قُوَّتي» 🌿 أساعدكم في إيجاد ما كتبته آية عمّا تشعرون به، بالعربية أو الإنجليزية. ما الذي يشغل بالكم؟'));
+    var hiEn = CHATCFG.greeting.trim() || "Hi, I'm Ask Qouwati 🌿 I can help you find what Aya has written about how you're feeling — in English or Arabic. What's on your mind?";
+    var hiAr = CHATCFG.greeting_ar.trim() || 'أهلًا، أنا «اسألوا قُوَّتي» 🌿 أساعدكم في إيجاد ما كتبته آية عمّا تشعرون به، بالعربية أو الإنجليزية. ما الذي يشغل بالكم؟';
+    addBot(T(hiEn, hiAr));
     var s = el('div', { class: 'qc-starters' });
     STARTERS.forEach(function (t) {
       var b = el('button', { type: 'button', class: 'qc-starter', dir: 'auto' }, esc(t));
